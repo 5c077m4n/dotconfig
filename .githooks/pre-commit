@@ -1,43 +1,30 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env bash
+set -euo
 
-() {
-	local root_dir="$(git rev-parse --show-toplevel)"
+root_dir="$(git rev-parse --show-toplevel)"
 
-	local file
-	for file in $(git diff --name-only --staged --diff-filter=ACM); do
-		case "${file##*.}" in
-			lua)
-				local stylua_config="${root_dir}/.stylua.toml"
-				stylua --check --verify --config-path="$stylua_config" "$file" || exit 1
-				;;
-			py)
-				ruff check "$file" || exit 1
-				ruff format --check "$file" || exit 1
-				;;
-			bash | zsh | .zshrc | .zshenv)
-				beautysh --check --tab "$file" || exit 1
-				;;
-			fish)
-				fish --no-execute "$file" || exit 1
-				fish_indent --check "$file" || { echo "${file} is not formatted by `fish_indent`"; exit 1 }
-				;;
-			nix)
-				deadnix "$file" || exit 1
-				statix check "$file" || exit 1
-				nixfmt --check "$file" || exit 1
+stylua --check --verify --config-path="${root_dir}/.stylua.toml" .
 
-				nix flake check "${root_dir}/dotfiles/.config/nix"
-				;;
-			yaml)
-				yamllint "$file" || exit 1
-				;;
-			*)
-				echo "🤷 Unknown file type ($file) 🤷\n"
-				;;
-		esac
-	done
+ruff check .
+ruff format --check .
 
-	gitleaks git --verbose
+beautysh --check --tab $(git ls-files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv')
 
-	zizmor --no-online-audits . || exit 1
-}
+for file in $(git ls-files '*.fish'); do
+	fish --no-execute "$file"
+	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
+done
+
+deadnix .
+statix check .
+nixfmt --check $(git ls-files '*.nix')
+
+nix flake check "${root_dir}/dotfiles/.config/nix"
+
+yamllint .
+
+biome check .
+
+gitleaks git --verbose
+
+zizmor --no-online-audits . || exit 1
