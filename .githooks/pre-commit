@@ -8,7 +8,11 @@ stylua --check --verify --config-path="${root_dir}/.stylua.toml" .
 ruff check .
 ruff format --check .
 
-beautysh --check --tab $(git ls-files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv' | for f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
+shell_files=""
+for f in $(git ls-files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv'); do
+	[ -f "$f" ] && shell_files+="$f "
+done
+beautysh --check --tab $shell_files
 
 for file in $(git ls-files '*.fish'); do
 	fish --no-execute "$file"
