@@ -15,8 +15,8 @@ for file in $(git ls-files '*.fish'); do
 	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
 done
 
-deadnix .
-statix check .
+deadnix dotfiles/.config/nix
+statix check dotfiles/.config/nix
 nixfmt --check $(git ls-files '*.nix')
 
 nix flake check "${root_dir}/dotfiles/.config/nix"
