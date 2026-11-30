@@ -3,30 +3,50 @@ set -euo
 
 root_dir="$(git rev-parse --show-toplevel)"
 
-stylua --check --verify --config-path="${root_dir}/.stylua.toml" .
+tracked() {
+	git ls-files "$@" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done
+}
 
-ruff check .
-ruff format --check .
+mapfile -t lua_files < <(tracked '*.lua')
+if [ "${#lua_files[@]}" -gt 0 ]; then
+	stylua --check --verify --config-path="${root_dir}/.stylua.toml" "${lua_files[@]}"
+fi
 
-beautysh --check --tab $(git ls-files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
+mapfile -t py_files < <(tracked '*.py')
+if [ "${#py_files[@]}" -gt 0 ]; then
+	ruff check "${py_files[@]}"
+	ruff format --check "${py_files[@]}"
+fi
 
-for file in $(git ls-files '*.fish'); do
+beautysh --check --tab $(tracked '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv')
+
+for file in $(tracked '*.fish'); do
 	fish --no-execute "$file"
 	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
 done
 
-mapfile -t nix_files < <(git ls-files '*.nix' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
-
-deadnix "${nix_files[@]}"
-statix check "${nix_files[@]}"
-nixfmt --check "${nix_files[@]}"
+mapfile -t nix_files < <(tracked '*.nix')
+if [ "${#nix_files[@]}" -gt 0 ]; then
+	deadnix "${nix_files[@]}"
+	statix check "${nix_files[@]}"
+	nixfmt --check "${nix_files[@]}"
+fi
 
 nix flake check "${root_dir}/dotfiles/.config/nix"
 
-yamllint .
+mapfile -t yaml_files < <(tracked '*.yml' '*.yaml')
+if [ "${#yaml_files[@]}" -gt 0 ]; then
+	yamllint "${yaml_files[@]}"
+fi
 
-biome check .
+mapfile -t biome_files < <(tracked '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc')
+if [ "${#biome_files[@]}" -gt 0 ]; then
+	biome check "${biome_files[@]}"
+fi
 
 gitleaks git --verbose
 
-zizmor --no-online-audits . || exit 1
+mapfile -t workflow_files < <(tracked '.github/**/*.yml' '.github/**/*.yaml')
+if [ "${#workflow_files[@]}" -gt 0 ]; then
+	zizmor --no-online-audits "${workflow_files[@]}" || exit 1
+fi
