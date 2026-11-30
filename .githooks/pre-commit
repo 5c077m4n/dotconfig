@@ -48,5 +48,5 @@ gitleaks git --verbose
 
 mapfile -t workflow_files < <(tracked '.github/**/*.yml' '.github/**/*.yaml')
 if [ "${#workflow_files[@]}" -gt 0 ]; then
-	zizmor --no-online-audits "${workflow_files[@]}" || exit 1
+	zizmor --no-online-audits "${workflow_files[@]}"
 fi
