@@ -6,8 +6,6 @@
 		"lua-lsp@claude-plugins-official": false,
 		"claude-mem@thedotmack": true,
 		"caveman@caveman": true,
-		"notion@claude-plugins-official": false,
-		"linear@claude-plugins-official": true,
 		"figma@claude-plugins-official": true,
 		"frontend-design@claude-plugins-official": true,
 		"superpowers@claude-plugins-official": true,
@@ -18,7 +16,6 @@
 		"playwright@claude-plugins-official": true,
 		"slack@claude-plugins-official": false,
 		"context7@claude-plugins-official": false,
-		"devflow@dotconfig": true,
 		"chrome-devtools-mcp@chrome-devtools-plugins": true
 	},
 	"extraKnownMarketplaces": {
@@ -34,12 +31,6 @@
 				"repo": "JuliusBrussee/caveman"
 			}
 		},
-		"dotconfig": {
-			"source": {
-				"source": "directory",
-				"path": "/Users/roee.shapira/workspace/dotconfig/dotfiles/.claude"
-			}
-		},
 		"chrome-devtools-plugins": {
 			"source": {
 				"source": "github",
@@ -47,7 +38,6 @@
 			}
 		}
 	},
-	"outputStyle": "Concise",
 	"sandbox": {
 		"enabled": true,
 		"autoAllowBashIfSandboxed": true,
