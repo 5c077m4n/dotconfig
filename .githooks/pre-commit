@@ -4,28 +4,30 @@ set -euo
 root_dir="$(git rev-parse --show-toplevel)"
 
 tracked() {
-	git ls-files "$@" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done
+	mapfile -t "$1" < <(git ls-files "${@:2}" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
 }
 
-mapfile -t lua_files < <(tracked '*.lua')
+tracked lua_files '*.lua'
 if [ "${#lua_files[@]}" -gt 0 ]; then
 	stylua --check --verify --config-path="${root_dir}/.stylua.toml" "${lua_files[@]}"
 fi
 
-mapfile -t py_files < <(tracked '*.py')
+tracked py_files '*.py'
 if [ "${#py_files[@]}" -gt 0 ]; then
 	ruff check "${py_files[@]}"
 	ruff format --check "${py_files[@]}"
 fi
 
-beautysh --check --tab $(tracked '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv')
+tracked shell_files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv'
+beautysh --check --tab "${shell_files[@]}"
 
-for file in $(tracked '*.fish'); do
+tracked fish_files '*.fish'
+for file in "${fish_files[@]}"; do
 	fish --no-execute "$file"
 	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
 done
 
-mapfile -t nix_files < <(tracked '*.nix')
+tracked nix_files '*.nix'
 if [ "${#nix_files[@]}" -gt 0 ]; then
 	deadnix "${nix_files[@]}"
 	statix check "${nix_files[@]}"
@@ -34,19 +36,19 @@ fi
 
 nix flake check "${root_dir}/dotfiles/.config/nix"
 
-mapfile -t yaml_files < <(tracked '*.yml' '*.yaml')
+tracked yaml_files '*.yml' '*.yaml'
 if [ "${#yaml_files[@]}" -gt 0 ]; then
 	yamllint "${yaml_files[@]}"
 fi
 
-mapfile -t biome_files < <(tracked '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc')
+tracked biome_files '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc'
 if [ "${#biome_files[@]}" -gt 0 ]; then
 	biome check "${biome_files[@]}"
 fi
 
 gitleaks git --verbose
 
-mapfile -t workflow_files < <(tracked '.github/**/*.yml' '.github/**/*.yaml')
+tracked workflow_files '.github/**/*.yml' '.github/**/*.yaml'
 if [ "${#workflow_files[@]}" -gt 0 ]; then
 	zizmor --no-online-audits "${workflow_files[@]}"
 fi
