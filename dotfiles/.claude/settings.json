@@ -15,7 +15,8 @@
 		"security-guidance@claude-plugins-official": true,
 		"playwright@claude-plugins-official": true,
 		"slack@claude-plugins-official": false,
-		"context7@claude-plugins-official": false
+		"context7@claude-plugins-official": false,
+		"chrome-devtools-mcp@chrome-devtools-plugins": true
 	},
 	"extraKnownMarketplaces": {
 		"thedotmack": {
@@ -28,6 +29,12 @@
 			"source": {
 				"source": "github",
 				"repo": "JuliusBrussee/caveman"
+			}
+		},
+		"chrome-devtools-plugins": {
+			"source": {
+				"source": "github",
+				"repo": "ChromeDevTools/chrome-devtools-mcp"
 			}
 		}
 	},
