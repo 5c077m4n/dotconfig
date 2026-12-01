@@ -1,6 +1,7 @@
+---
 name: verify-action-lockfile
 
-on:
+"on":
   pull_request:
   push:
     branches:
