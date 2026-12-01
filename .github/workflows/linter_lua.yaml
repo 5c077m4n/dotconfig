@@ -1,7 +1,6 @@
----
 name: Lint neovim lua config
 
-on:  # yamllint disable-line rule:truthy
+on:
   push:
     paths:
       - "**/*.lua"

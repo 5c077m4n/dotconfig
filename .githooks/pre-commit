@@ -38,12 +38,7 @@ fi
 
 nix flake check "${root_dir}/dotfiles/.config/nix"
 
-tracked yaml_files '*.yml' '*.yaml'
-if [ "${#yaml_files[@]}" -gt 0 ]; then
-	yamllint "${yaml_files[@]}"
-fi
-
-tracked biome_files '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc'
+tracked biome_files '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc' '*.yml' '*.yaml'
 if [ "${#biome_files[@]}" -gt 0 ]; then
 	biome check "${biome_files[@]}"
 fi

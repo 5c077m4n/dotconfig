@@ -165,8 +165,6 @@ in
         pkgs-unstable.wasmtime
         ## LSP
         pkgs.sourcekit-lsp
-        # YAML
-        pkgs.yamllint
         # Markdown
         pkgs.marksman
         # K8s

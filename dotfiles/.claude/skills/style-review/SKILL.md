@@ -1,7 +1,6 @@
 ---
-name: style-review
-description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
----
+
+## name: style-review description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
 
 # Style Review
 
@@ -205,14 +204,14 @@ Replace with a single `flatMap` returning `[]` to drop and `[value]` to keep.
 
 ```typescript
 // bad
-const activeUserIds = users.filter((user) => user.isActive).map((user) =>
-	user.id
-);
+const activeUserIds = users
+	.filter((user) => user.isActive)
+	.map((user) => user.id);
 
 // good
-const activeUserIds = users.flatMap<string>((
-	user,
-) => (user.isActive ? [user.id] : []));
+const activeUserIds = users.flatMap<string>((user) =>
+	user.isActive ? [user.id] : []
+);
 ```
 
 ### 8. Global config objects and arrays: `as const satisfies T`

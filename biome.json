@@ -17,5 +17,14 @@
 		"formatter": {
 			"quoteStyle": "double"
 		}
+	},
+	"yaml": {
+		"formatter": {
+			"enabled": true,
+			"indentWidth": 2
+		},
+		"linter": {
+			"enabled": true
+		}
 	}
 }

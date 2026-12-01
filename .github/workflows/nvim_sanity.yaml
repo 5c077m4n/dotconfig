@@ -1,7 +1,6 @@
----
 name: Neovim config sanity
 
-on:  # yamllint disable-line rule:truthy
+on:
   push:
     paths:
       - "dotfiles/.config/nvim/**"

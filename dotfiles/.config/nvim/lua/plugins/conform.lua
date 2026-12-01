@@ -47,7 +47,7 @@ return {
 				gohtmltmpl = { "prettier", "golangci-lint" },
 				templ = { "templ" },
 				toml = { "taplo" },
-				yaml = { "prettierd" },
+				yaml = { "biome" },
 				json = { "biome" },
 				html = { "prettierd" },
 				vue = { "prettierd" },
