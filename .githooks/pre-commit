@@ -3,54 +3,64 @@ set -euo pipefail
 
 root_dir="$(git rev-parse --show-toplevel)"
 
+run() {
+	local out
+	if out="$("$@" 2>&1)"; then
+		[ -n "$out" ] && printf '%s\n' "$out"
+	else
+		printf '%s\n' "$out" >&2
+		exit 1
+	fi
+}
+
 tracked() {
 	mapfile -t "$1" < <(git ls-files "${@:2}" | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done)
 }
 
 tracked lua_files '*.lua'
 if [ "${#lua_files[@]}" -gt 0 ]; then
-	stylua --check --verify --config-path="${root_dir}/.stylua.toml" "${lua_files[@]}"
+	run stylua --check --verify --config-path="${root_dir}/.stylua.toml" "${lua_files[@]}"
 fi
 
 tracked py_files '*.py'
 if [ "${#py_files[@]}" -gt 0 ]; then
-	ruff check "${py_files[@]}"
-	ruff format --check "${py_files[@]}"
+	run ruff check "${py_files[@]}"
+	run ruff format --check "${py_files[@]}"
 fi
 
 tracked shell_files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv'
-beautysh --check --tab "${shell_files[@]}"
+run beautysh --check --tab "${shell_files[@]}"
 
 tracked fish_files '*.fish'
 for file in "${fish_files[@]}"; do
-	fish --no-execute "$file"
-	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
+	run fish --no-execute "$file"
+	fish_indent --check "$file" >&2 || { echo "${file} is not formatted by \`fish_indent\`" >&2; exit 1; }
 done
 
 tracked nix_files '*.nix'
 if [ "${#nix_files[@]}" -gt 0 ]; then
-	deadnix "${nix_files[@]}"
+	run deadnix "${nix_files[@]}"
 	for file in "${nix_files[@]}"; do
-		statix check "$file"
+		run statix check "$file"
 	done
-	nixfmt --check "${nix_files[@]}"
+	run nixfmt --check "${nix_files[@]}"
 fi
 
-nix flake check "${root_dir}/dotfiles/.config/nix"
+run nix flake check "${root_dir}/dotfiles/.config/nix"
 
 tracked yaml_files '*.yml' '*.yaml'
 if [ "${#yaml_files[@]}" -gt 0 ]; then
-	yamllint "${yaml_files[@]}"
+	run yamllint "${yaml_files[@]}"
 fi
 
 tracked biome_files '*.ts' '*.tsx' '*.js' '*.jsx' '*.json' '*.jsonc'
 if [ "${#biome_files[@]}" -gt 0 ]; then
-	biome check "${biome_files[@]}"
+	run biome check "${biome_files[@]}"
 fi
 
-gitleaks git --verbose
+run gitleaks git --verbose
 
 tracked workflow_files '.github/**/*.yml' '.github/**/*.yaml'
 if [ "${#workflow_files[@]}" -gt 0 ]; then
-	zizmor --no-online-audits "${workflow_files[@]}"
+	run zizmor --no-online-audits "${workflow_files[@]}"
 fi
