@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo
+set -euo pipefail
 
 root_dir="$(git rev-parse --show-toplevel)"
 
@@ -30,7 +30,9 @@ done
 tracked nix_files '*.nix'
 if [ "${#nix_files[@]}" -gt 0 ]; then
 	deadnix "${nix_files[@]}"
-	statix check "${nix_files[@]}"
+	for file in "${nix_files[@]}"; do
+		statix check "$file"
+	done
 	nixfmt --check "${nix_files[@]}"
 fi
 
