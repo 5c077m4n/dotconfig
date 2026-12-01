@@ -1,0 +1,274 @@
+---
+name: style-review
+description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
+---
+
+# Style Review
+
+Review the target code (current diff by default, or the file/branch/PR the user
+names) against **only** the rules below. Do not report bugs, performance, or any
+rule not listed here.
+
+## Rules
+
+### 1. Names over comments
+
+Flag comments that explain _what_ code does. The fix is an informative function
+or variable name, then delete the comment. Comments explaining a non-obvious
+_why_ (external constraint, workaround, link to issue) are fine.
+
+```typescript
+// bad
+// check if user can edit
+if (user.role === "admin" || user.id === doc.ownerId) { ... }
+
+// good
+const canEditDocument = user.role === "admin" || user.id === doc.ownerId;
+if (canEditDocument) { ... }
+```
+
+### 2. Explicit is better than implicit
+
+Flag code whose behavior depends on something the reader must infer: implicit
+type coercion, truthy/falsy checks that hide the real condition, implicit
+returns of complex expressions, relying on default parameters or argument order
+the call site doesn't show.
+
+Extract a literal into a named constant only when it is **both** used more than
+once **and** meaningless on its own. Do not flag literals whose meaning is
+common knowledge from context (e.g. `setTimeout(retry, 3000)` - the second
+argument is obviously a delay in milliseconds). Extracted constants live at
+module level, not inside the function using them.
+
+No implicit error handling. Flag empty or silent `catch` blocks,
+`.catch(() => {})`, swallowing errors into a default value without saying so,
+unhandled promises (missing `await`/`.catch`), and errors left to propagate when
+the function should state how failure is handled. Each failure path must be
+visible at the call site: handle it, rethrow it with context, or return it
+explicitly.
+
+```typescript
+// bad
+function refreshSession(session: Session): void {
+  if (session.tokens.length) { ... }
+  const expiresAt = Date.now() + 86400000;
+  const isStale = session.age > 86400000;
+}
+
+async function loadSettings(path: string): Promise<Settings> {
+  try {
+    return [ADDRESS] readFile(path, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+// good
+const oneDayMilliseconds = 86400000;
+
+function refreshSession(session: Session): void {
+  if (session.tokens.length > 0) { ... }
+  setTimeout(retry, 3000);
+  const expiresAt = Date.now() + oneDayMilliseconds;
+  const isStale = session.age > oneDayMilliseconds;
+}
+
+async function loadSettings(path: string): Promise<Settings> {
+  const settingsFileExists = await fileExists(path);
+  if (!settingsFileExists) {
+    logger.info("settings file missing, using defaults", { path });
+    return defaultSettings;
+  }
+  const rawSettings = await readFile(path, "utf8");
+  try {
+    return JSON.parse(rawSettings);
+  } catch (parseError) {
+    throw new Error(`Invalid settings JSON in ${path}`, { cause: parseError });
+  }
+}
+```
+
+### 3. Readability over cleverness
+
+In programming, prioritizing readability usually means choosing clear,
+maintainable code over premature optimization, clever one-liners, or excessive
+brevity. Flag:
+
+- **Premature optimization** - caching, bit tricks, manual loop unrolling,
+  mutation for speed, or hand-rolled data structures without a measured need.
+  Prefer the straightforward version until a profile says otherwise.
+- **Clever one-liners** - nested ternaries, `reduce` used where a loop or
+  `flatMap` reads better, comma operators, `&&`/`||` used for control flow,
+  double negation (`!!`), bitwise coercion (`~~value`, `value | 0`).
+- **Excessive brevity** - single-letter or abbreviated names (outside trivial
+  index loops), dropped braces around multi-line bodies, packing several
+  conditions into one expression instead of naming them.
+
+The other rules in this skill (e.g. `flatMap` over `filter` + `map`) are not
+cleverness and are not flagged under this rule.
+
+```typescript
+// bad
+const label = n > 1 ? `${n} items` : n ? "1 item" : "empty";
+isReady && start();
+const total = orders.reduce((s, o) => s + (o.paid ? o.amount : 0), 0);
+
+// good
+function describeItemCount(itemCount: number): string {
+	if (itemCount === 0) {
+		return "empty";
+	}
+	if (itemCount === 1) {
+		return "1 item";
+	}
+	return `${itemCount} items`;
+}
+
+if (isReady) {
+	start();
+}
+
+let paidOrdersTotal = 0;
+for (const order of orders) {
+	if (order.paid) {
+		paidOrdersTotal += order.amount;
+	}
+}
+```
+
+### 4. One line should do one thing
+
+Flag lines that combine several operations (compute + assign + call, nested
+calls, chained ternaries, side effects inside expressions). Split into named
+steps.
+
+```typescript
+// bad
+await save(normalize(parse(await readFile(path))));
+
+// good
+const rawContent = await readFile(path);
+const parsedRecord = parse(rawContent);
+const normalizedRecord = normalize(parsedRecord);
+await save(normalizedRecord);
+```
+
+### 5. Log what happens at the edges
+
+Flag handled failures, fallbacks, retries, and calls to external systems
+(network, filesystem, database, child processes) that leave no log line. A
+reader of the logs must be able to tell what happened without reading the code.
+
+- Use the project's logger, not leftover `console.log` debugging.
+- Log message is a fixed string; variable data goes in structured context (ids,
+  paths, counts), not interpolated into the message.
+- Log a failure once: either log and handle it, or rethrow it with context -
+  never both.
+- No logging inside hot loops; log a summary after the loop.
+- Never log secrets, tokens, or personal data.
+
+```typescript
+// bad
+for (const user of users) {
+	console.log(`syncing ${user.id}`);
+	await syncUser(user);
+}
+
+// good
+const syncedUserIds = await syncUsers(users);
+logger.info("synced users", { syncedUserCount: syncedUserIds.length });
+```
+
+## TypeScript rules
+
+### 6. Type at the value, not the variable
+
+When initializing a value, prefer
+`<informative name> = <generic type><actual value>`: pass the type argument to
+the generic producing the value instead of annotating the variable.
+
+```typescript
+// bad
+const whatevers: number[] = [{ whatever: 1 }].map((value) => value.whatever);
+
+// good
+const whatevers = [{ whatever: 1 }].map<number>((value) => value.whatever);
+```
+
+Same for `new Map<K, V>()`, `new Set<T>()`, `useState<T>()`,
+`Promise.resolve<T>()`, `reduce<T>()`, etc.
+
+### 7. Join filter + map into flatMap
+
+Flag `.filter(...).map(...)` (and `.map(...).filter(...)`) chains on arrays.
+Replace with a single `flatMap` returning `[]` to drop and `[value]` to keep.
+
+```typescript
+// bad
+const activeUserIds = users.filter((user) => user.isActive).map((user) =>
+	user.id
+);
+
+// good
+const activeUserIds = users.flatMap<string>((
+	user,
+) => (user.isActive ? [user.id] : []));
+```
+
+### 8. Global config objects and arrays: `as const satisfies T`
+
+Module-level / global config objects and arrays must be declared as
+`{ ... } as const satisfies T` / `[ ... ] as const satisfies T`, with `T` as
+narrow as possible (literal unions, exact keys, `readonly` arrays - not
+`Record<string, unknown>`, `string`, or `string[]`).
+
+```typescript
+// bad
+const retryConfig: Record<string, number> = { attempts: 3, backoff: 500 };
+const supportedRegions: string[] = ["us-east-1", "eu-west-1"];
+
+// good
+type RetryConfig = { attempts: 1 | 2 | 3 | 4 | 5; backoffMilliseconds: number };
+const retryConfig = {
+	attempts: 3,
+	backoffMilliseconds: 500,
+} as const satisfies RetryConfig;
+
+type Region = "us-east-1" | "eu-west-1" | "ap-south-1";
+const supportedRegions = [
+	"us-east-1",
+	"eu-west-1",
+] as const satisfies readonly Region[];
+```
+
+### 9. Named functions declare input and output types
+
+Every named function (`function` declarations, functions assigned to a `const`,
+class methods) must annotate every parameter type **and** the return type. Do
+not rely on inference for either. Inline anonymous callbacks (e.g. passed to
+`map`) are exempt.
+
+```typescript
+// bad
+function toUserIds(users) {
+	return users.map((user) => user.id);
+}
+const isAdmin = (user: User) => user.role === "admin";
+
+// good
+function toUserIds(users: readonly User[]): string[] {
+	return users.map<string>((user) => user.id);
+}
+const isAdmin = (user: User): boolean => user.role === "admin";
+```
+
+## Output
+
+One finding per line, most important first:
+
+```
+path:line — rule <number>: <problem>. <fix>.
+```
+
+Include a short corrected snippet when the fix isn't obvious from the line. If
+nothing violates the rules, say so in one line.
