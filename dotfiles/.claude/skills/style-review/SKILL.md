@@ -57,7 +57,7 @@ function refreshSession(session: Session): void {
 
 async function loadSettings(path: string): Promise<Settings> {
   try {
-    return [ADDRESS] readFile(path, "utf8"));
+    return JSON.parse(await readFile(path, "utf8"));
   } catch {
     return {};
   }
