@@ -1,6 +1,6 @@
 ---
 name: style-review
-description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, declare right before use, empty lines between logical sections, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
+description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, declare right before use, empty lines between logical sections, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions, real type validation instead of `as` casts). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
 ---
 
 # Style Review
@@ -182,7 +182,23 @@ reader of the logs must be able to tell what happened without reading the code.
 - Log a failure once: either log and handle it, or rethrow it with context -
   never both.
 - No logging inside hot loops; log a summary after the loop.
-- Never log secrets, tokens, or personal data.
+- Never log sensitive data or PII: passwords, secrets, API keys, tokens,
+  cookies, auth headers, emails, names, phone numbers, addresses, IPs, payment
+  details, or whole request/response bodies and user objects that may contain
+  them. Log an opaque id (user id, request id) instead.
+
+```typescript
+// bad
+logger.info("user logged in", { email: user.email, token });
+logger.error("request failed", {
+	headers: request.headers,
+	body: request.body,
+});
+
+// good
+logger.info("user logged in", { userId: user.id });
+logger.error("request failed", { requestId, status: response.status });
+```
 
 ```typescript
 // bad
@@ -341,6 +357,53 @@ function toUserIds(users: readonly User[]): string[] {
 	return users.map<string>((user) => user.id);
 }
 const isAdmin = (user: User): boolean => user.role === "admin";
+```
+
+### 12. Validate types, don't cast them
+
+Flag `as` casts (`value as T`, `value as unknown as T`, `<T>value`) that claim a
+type the compiler cannot prove. A cast hides the case where the value is not
+`T`. Validate instead.
+
+Best is a type validation library like zod: define a schema once, derive the
+type from it (`z.infer<typeof schema>`), and parse values with it. The schema
+and the type cannot drift apart, and failures come with useful error messages.
+Use it for any data crossing a boundary (JSON, API responses, env, files,
+events, messages). If the project has no validation library, suggest adding zod.
+Fall back to a hand-written type guard (`value is T`) or a narrowing check only
+for trivial in-process checks where a schema is overkill.
+
+Handle the invalid case explicitly (rule 2). `as const` and
+`as const satisfies T` (rule 10) are not casts and are not flagged.
+
+```typescript
+// bad
+const settings = JSON.parse(rawSettings) as Settings;
+const userId = (event.detail as { userId: string }).userId;
+
+// good (best)
+const settingsSchema = z.object({
+	theme: z.enum(["light", "dark"]),
+	fontSize: z.number().int().positive(),
+});
+type Settings = z.infer<typeof settingsSchema>;
+
+const settings = settingsSchema.parse(JSON.parse(rawSettings));
+
+// good (fallback for trivial checks without a schema or when a validation library isn't available)
+function hasUserId(detail: unknown): detail is { userId: string } {
+	return (
+		typeof detail === "object" &&
+		detail !== null &&
+		"userId" in detail &&
+		typeof detail.userId === "string"
+	);
+}
+
+if (!hasUserId(event.detail)) {
+	throw new Error("Event detail missing userId");
+}
+const userId = event.detail.userId;
 ```
 
 ## Output
