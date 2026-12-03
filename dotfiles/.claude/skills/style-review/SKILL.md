@@ -276,8 +276,6 @@ async function importUsers(path: string): Promise<void> {
 }
 ```
 
-## TypeScript rules
-
 ### 8. Type at the value, not the variable
 
 When initializing a value, prefer
@@ -405,6 +403,35 @@ if (!hasUserId(event.detail)) {
 }
 const userId = event.detail.userId;
 ```
+
+### 13. Use the ORM over raw SQL
+
+When the project has an ORM or query builder (Prisma, Drizzle, TypeORM,
+SQLAlchemy, Django ORM, ActiveRecord, ...), flag raw SQL strings that the ORM
+can express. ORM queries are typed, checked against the schema, and safe from
+SQL injection by construction; raw SQL is an untyped string the reader must
+parse and the compiler cannot verify.
+
+Raw SQL is fine only when the ORM cannot express the query or a measured
+performance need requires it (rule 3). Then use the ORM's parameterized raw
+query API (e.g. Prisma's `$queryRaw` tagged template), and validate the result
+(rule 12), and never build SQL by string concatenation or interpolation. If
+the project has no ORM, do not flag raw SQL under this rule.
+
+```typescript
+// bad
+const activeUsers = await db.query(
+	'SELECT id, email FROM users WHERE status = 'active' AND org_id = ${orgId}',
+);
+
+// good
+const activeUsers = await prisma.user.findMany({
+	where: { status: "active", orgId },
+	select: { id: true, email: true },
+});
+```
+
+## TypeScript rules
 
 ## Output
 
