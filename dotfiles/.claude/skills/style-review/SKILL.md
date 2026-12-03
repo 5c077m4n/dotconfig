@@ -394,8 +394,8 @@ const settings = settingsSchema.parse(JSON.parse(rawSettings));
 // good (fallback for trivial checks without a schema or when a validation library isn't available)
 function hasUserId(detail: unknown): detail is { userId: string } {
 	return (
+		!!detail &&
 		typeof detail === "object" &&
-		detail !== null &&
 		"userId" in detail &&
 		typeof detail.userId === "string"
 	);
