@@ -390,7 +390,7 @@ type Settings = z.infer<typeof settingsSchema>;
 
 const settings = settingsSchema.parse(JSON.parse(rawSettings));
 
-// good (fallback for trivial checks without a schema)
+// good (fallback for trivial checks without a schema or when a validation library isn't available)
 function hasUserId(detail: unknown): detail is { userId: string } {
 	return (
 		typeof detail === "object" &&
