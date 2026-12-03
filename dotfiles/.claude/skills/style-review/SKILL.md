@@ -42,8 +42,9 @@ module level, not inside the function using them.
 
 No implicit error handling. Flag empty or silent `catch` blocks,
 `.catch(() => {})`, swallowing errors into a default value without saying so,
-unhandled promises (missing `await`/`.catch`), and errors left to propagate when
-the function should state how failure is handled. Each failure path must be
+unhandled promises (missing `await`/`.catch`), non-null assertions (`value!`)
+that skip handling the `null`/`undefined` case, and errors left to propagate
+when the function should state how failure is handled. Each failure path must be
 visible at the call site: handle it, rethrow it with context, or return it
 explicitly.
 
@@ -61,6 +62,10 @@ async function loadSettings(path: string): Promise<Settings> {
   } catch {
     return {};
   }
+}
+
+function getOwnerEmail(doc: Doc, usersById: Map<string, User>): string {
+  return usersById.get(doc.ownerId)!.email;
 }
 
 // good
@@ -87,6 +92,15 @@ async function loadSettings(path: string): Promise<Settings> {
   } catch (parseError) {
     throw new Error(`Invalid settings JSON in ${path}`, { cause: parseError });
   }
+}
+
+function getOwnerEmail(doc: Doc, usersById: Map<string, User>): string {
+  const owner = usersById.get(doc.ownerId);
+  if (owner === undefined) {
+    throw new Error(`Owner ${doc.ownerId} of document ${doc.id} not found`);
+  }
+
+  return owner.email;
 }
 ```
 
