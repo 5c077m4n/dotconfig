@@ -1,6 +1,7 @@
 ---
-
-## name: style-review description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
+name: style-review
+description: Review code against personal style rules - explicit over implicit, one thing per line, self-documenting names instead of comments, logging at the edges, readability over cleverness, declare right before use, empty lines between logical sections, and TypeScript typing conventions (generic type arguments at init, flatMap over filter+map, `as const satisfies T` for global config, explicit parameter and return types on named functions). Use when asked to review code style, review a diff/file/PR for readability, or "style review".
+---
 
 # Style Review
 
@@ -68,6 +69,7 @@ const oneDayMilliseconds = 86400000;
 function refreshSession(session: Session): void {
   if (session.tokens.length > 0) { ... }
   setTimeout(retry, 3000);
+
   const expiresAt = Date.now() + oneDayMilliseconds;
   const isStale = session.age > oneDayMilliseconds;
 }
@@ -78,6 +80,7 @@ async function loadSettings(path: string): Promise<Settings> {
     logger.info("settings file missing, using defaults", { path });
     return defaultSettings;
   }
+
   const rawSettings = await readFile(path, "utf8");
   try {
     return JSON.parse(rawSettings);
@@ -149,6 +152,7 @@ await save(normalize(parse(await readFile(path))));
 const rawContent = await readFile(path);
 const parsedRecord = parse(rawContent);
 const normalizedRecord = normalize(parsedRecord);
+
 await save(normalizedRecord);
 ```
 
@@ -178,9 +182,73 @@ const syncedUserIds = await syncUsers(users);
 logger.info("synced users", { syncedUserCount: syncedUserIds.length });
 ```
 
+### 6. Declare right before use
+
+Flag variables and functions declared far from where they are first used. A
+variable is declared on the line just before its first use, not grouped at the
+top of the function. A helper function is placed just above the first function
+that calls it, not collected at the top or bottom of the module. Module-level
+constants (rule 2) follow the same rule: put them just above the first function
+that uses them.
+
+```typescript
+// bad
+async function publishReport(reportId: string): Promise<void> {
+	const recipients = await loadRecipients(reportId);
+	const report = await loadReport(reportId);
+	const renderedReport = renderReport(report);
+	await storeReport(reportId, renderedReport);
+	await notifyRecipients(recipients, reportId);
+}
+
+// good
+async function publishReport(reportId: string): Promise<void> {
+	const report = await loadReport(reportId);
+	const renderedReport = renderReport(report);
+	await storeReport(reportId, renderedReport);
+
+	const recipients = await loadRecipients(reportId);
+	await notifyRecipients(recipients, reportId);
+}
+```
+
+### 7. Empty lines separate logical sections
+
+Flag functions whose body is one unbroken block when it contains distinct steps
+(load, validate, transform, persist, report). Separate each step with a single
+empty line so the reader sees the structure at a glance. Keep lines that belong
+to one step together. Do not add empty lines between every statement, and do not
+use more than one consecutive empty line.
+
+```typescript
+// bad
+async function importUsers(path: string): Promise<void> {
+	const rawContent = await readFile(path, "utf8");
+	const parsedUsers = parseUsers(rawContent);
+	const validUsers = parsedUsers.flatMap<User>((user) =>
+		isValidUser(user) ? [user] : []
+	);
+	await saveUsers(validUsers);
+	logger.info("imported users", { importedUserCount: validUsers.length });
+}
+
+// good
+async function importUsers(path: string): Promise<void> {
+	const rawContent = await readFile(path, "utf8");
+	const parsedUsers = parseUsers(rawContent);
+
+	const validUsers = parsedUsers.flatMap<User>((user) =>
+		isValidUser(user) ? [user] : []
+	);
+
+	await saveUsers(validUsers);
+	logger.info("imported users", { importedUserCount: validUsers.length });
+}
+```
+
 ## TypeScript rules
 
-### 6. Type at the value, not the variable
+### 8. Type at the value, not the variable
 
 When initializing a value, prefer
 `<informative name> = <generic type><actual value>`: pass the type argument to
@@ -197,7 +265,7 @@ const whatevers = [{ whatever: 1 }].map<number>((value) => value.whatever);
 Same for `new Map<K, V>()`, `new Set<T>()`, `useState<T>()`,
 `Promise.resolve<T>()`, `reduce<T>()`, etc.
 
-### 7. Join filter + map into flatMap
+### 9. Join filter + map into flatMap
 
 Flag `.filter(...).map(...)` (and `.map(...).filter(...)`) chains on arrays.
 Replace with a single `flatMap` returning `[]` to drop and `[value]` to keep.
@@ -214,7 +282,7 @@ const activeUserIds = users.flatMap<string>((user) =>
 );
 ```
 
-### 8. Global config objects and arrays: `as const satisfies T`
+### 10. Global config objects and arrays: `as const satisfies T`
 
 Module-level / global config objects and arrays must be declared as
 `{ ... } as const satisfies T` / `[ ... ] as const satisfies T`, with `T` as
@@ -240,7 +308,7 @@ const supportedRegions = [
 ] as const satisfies readonly Region[];
 ```
 
-### 9. Named functions declare input and output types
+### 11. Named functions declare input and output types
 
 Every named function (`function` declarations, functions assigned to a `const`,
 class methods) must annotate every parameter type **and** the return type. Do
