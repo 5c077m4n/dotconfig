@@ -369,7 +369,10 @@ and the type cannot drift apart, and failures come with useful error messages.
 Use it for any data crossing a boundary (JSON, API responses, env, files,
 events, messages). If the project has no validation library, suggest adding zod.
 Fall back to a hand-written type guard (`value is T`) or a narrowing check only
-for trivial in-process checks where a schema is overkill.
+for trivial in-process checks where a schema is overkill, prefer a truthiness
+check (`!!value`, `!value`) over a narrow comparison (`value === null`,
+`value === undefined`) so `null`, `undefined` and other empty values are all
+caught.
 
 Handle the invalid case explicitly (rule 2). `as const` and
 `as const satisfies T` (rule 10) are not casts and are not flagged.
