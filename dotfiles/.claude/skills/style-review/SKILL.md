@@ -276,36 +276,7 @@ async function importUsers(path: string): Promise<void> {
 }
 ```
 
-### 8. Use the ORM over raw SQL
-
-When the project has an ORM or query builder (Prisma, Drizzle, TypeORM,
-SQLAlchemy, Django ORM, ActiveRecord, ...), flag raw SQL strings that the ORM
-can express. ORM queries are typed, checked against the schema, and safe from
-SQL injection by construction; raw SQL is an untyped string the reader must
-parse and the compiler cannot verify.
-
-Raw SQL is fine only when the ORM cannot express the query or a measured
-performance need requires it (rule 3). Then use the ORM's parameterized raw
-query API (e.g. Prisma's `$queryRaw` tagged template), and validate the result
-(rule 13), and never build SQL by string concatenation or interpolation. If
-the project has no ORM, do not flag raw SQL under this rule.
-
-```typescript
-// bad
-const activeUsers = await db.query(
-	'SELECT id, email FROM users WHERE status = 'active' AND org_id = ${orgId}',
-);
-
-// good
-const activeUsers = await prisma.user.findMany({
-	where: { status: "active", orgId },
-	select: { id: true, email: true },
-});
-```
-
-## TypeScript rules
-
-### 9. Type at the value, not the variable
+### 8. Type at the value, not the variable
 
 When initializing a value, prefer
 `<informative name> = <generic type><actual value>`: pass the type argument to
@@ -322,7 +293,7 @@ const whatevers = [{ whatever: 1 }].map<number>((value) => value.whatever);
 Same for `new Map<K, V>()`, `new Set<T>()`, `useState<T>()`,
 `Promise.resolve<T>()`, `reduce<T>()`, etc.
 
-### 10. Join filter + map into flatMap
+### 9. Join filter + map into flatMap
 
 Flag `.filter(...).map(...)` (and `.map(...).filter(...)`) chains on arrays.
 Replace with a single `flatMap` returning `[]` to drop and `[value]` to keep.
@@ -339,7 +310,7 @@ const activeUserIds = users.flatMap<string>((user) =>
 );
 ```
 
-### 11. Global config objects and arrays: `as const satisfies T`
+### 10. Global config objects and arrays: `as const satisfies T`
 
 Module-level / global config objects and arrays must be declared as
 `{ ... } as const satisfies T` / `[ ... ] as const satisfies T`, with `T` as
@@ -365,7 +336,7 @@ const supportedRegions = [
 ] as const satisfies readonly Region[];
 ```
 
-### 12. Named functions declare input and output types
+### 11. Named functions declare input and output types
 
 Every named function (`function` declarations, functions assigned to a `const`,
 class methods) must annotate every parameter type **and** the return type. Do
@@ -386,7 +357,7 @@ function toUserIds(users: readonly User[]): string[] {
 const isAdmin = (user: User): boolean => user.role === "admin";
 ```
 
-### 13. Validate types, don't cast them
+### 12. Validate types, don't cast them
 
 Flag `as` casts (`value as T`, `value as unknown as T`, `<T>value`) that claim a
 type the compiler cannot prove. A cast hides the case where the value is not
@@ -432,6 +403,35 @@ if (!hasUserId(event.detail)) {
 }
 const userId = event.detail.userId;
 ```
+
+### 13. Use the ORM over raw SQL
+
+When the project has an ORM or query builder (Prisma, Drizzle, TypeORM,
+SQLAlchemy, Django ORM, ActiveRecord, ...), flag raw SQL strings that the ORM
+can express. ORM queries are typed, checked against the schema, and safe from
+SQL injection by construction; raw SQL is an untyped string the reader must
+parse and the compiler cannot verify.
+
+Raw SQL is fine only when the ORM cannot express the query or a measured
+performance need requires it (rule 3). Then use the ORM's parameterized raw
+query API (e.g. Prisma's `$queryRaw` tagged template), and validate the result
+(rule 12), and never build SQL by string concatenation or interpolation. If
+the project has no ORM, do not flag raw SQL under this rule.
+
+```typescript
+// bad
+const activeUsers = await db.query(
+	'SELECT id, email FROM users WHERE status = 'active' AND org_id = ${orgId}',
+);
+
+// good
+const activeUsers = await prisma.user.findMany({
+	where: { status: "active", orgId },
+	select: { id: true, email: true },
+});
+```
+
+## TypeScript rules
 
 ## Output
 
