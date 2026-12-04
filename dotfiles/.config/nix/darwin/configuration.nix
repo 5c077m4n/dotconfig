@@ -151,6 +151,7 @@
       "android-studio"
       "unnaturalscrollwheels"
       "raspberry-pi-imager"
+      "tailscale-app"
     ];
   };
 }
