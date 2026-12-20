@@ -15,7 +15,7 @@ in
 
     packages =
       let
-        inherit (pkgs.stdenv) isLinux;
+        inherit (pkgs.stdenv.hostPlatform) isLinux;
         isNixOS = isLinux && builtins.pathExists "/etc/nixos/";
       in
       [
