@@ -129,6 +129,7 @@ in
         ## Tools
         pkgs-unstable.air # Live reloader
         pkgs.go-task # Makefile alt
+        pkgs-unstable.govulncheck
         ## LSP
         pkgs-unstable.gopls
         ## Formatters/Linters
