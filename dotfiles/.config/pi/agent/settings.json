@@ -17,8 +17,8 @@
 	],
 	"tuiMode": "regular",
 	"extensionChangelogVersions": {
-		"{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+		"{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
 		"{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
-		"{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "51.1.0"
+		"{\"source\":\"npm:@gotgenes/pi-permission-system\",\"scope\":\"user\"}": "54.1.0"
 	}
 }
