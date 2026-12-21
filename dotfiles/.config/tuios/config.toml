@@ -23,6 +23,9 @@ zoom_animation = false
 
 sidebar.enabled = false
 
+[agents.checkpoints]
+enabled = false
+
 [keybindings]
 leader_key = "ctrl+a"
 
