@@ -402,11 +402,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797808816,
-        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
+        "lastModified": 1797992934,
+        "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
         "type": "github"
       },
       "original": {
@@ -461,11 +461,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1798052903,
-        "narHash": "sha256-pBjp5UlfqA/dGU/LdRw36gZue00qkFgC+fB+g98zgOI=",
+        "lastModified": 1798100560,
+        "narHash": "sha256-p9FdQ8w5FSTilybDQLcNrhtj9TlxrRj1LLyJcKamAlY=",
         "owner": "Gaurav-Gosain",
         "repo": "tuios",
-        "rev": "106d385799ddc897b1a302ae89e0cc4ff7bb6d85",
+        "rev": "7df257f73449c76aec6847e8432854593cbda415",
         "type": "github"
       },
       "original": {
