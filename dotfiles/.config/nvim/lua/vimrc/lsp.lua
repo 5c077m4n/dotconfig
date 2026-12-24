@@ -18,7 +18,7 @@ local SERVER_LIST = {
 	"yamlls",
 	"marksman",
 	"sqlls",
-	"taplo",
+	"tombi",
 	"dockerls",
 	"zls",
 	"gleam",

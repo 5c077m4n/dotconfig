@@ -197,6 +197,8 @@ in
         pkgs-unstable.opentofu
         ### Utils
         pkgs-unstable.terraform-ls # Terraform LSP
+        # TOML
+        pkgs.tombi # Formatter / Linter / Language Server
         # Misc
         pkgs.gopass
         pkgs.android-tools # ADB

@@ -59,6 +59,7 @@ return {
 						and server ~= "swift"
 						and server ~= "nil_ls"
 						and server ~= "terraform_ls"
+						and server ~= "tombi"
 				end
 			)
 			:totable()

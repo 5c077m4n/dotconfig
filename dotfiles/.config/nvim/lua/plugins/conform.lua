@@ -46,7 +46,7 @@ return {
 				gotexttmpl = { "golangci-lint" },
 				gohtmltmpl = { "prettier", "golangci-lint" },
 				templ = { "templ" },
-				toml = { "taplo" },
+				toml = { "tombi" },
 				yaml = { "biome" },
 				json = { "biome" },
 				html = { "prettierd" },
