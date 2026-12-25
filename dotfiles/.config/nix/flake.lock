@@ -456,7 +456,7 @@
         "git-hooks-nix": "git-hooks-nix_2",
         "nix-fast-build": "nix-fast-build",
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ],
         "treefmt-nix": "treefmt-nix"
       },
