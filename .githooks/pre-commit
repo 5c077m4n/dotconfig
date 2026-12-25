@@ -14,8 +14,9 @@ fi
 
 tracked py_files '*.py'
 if [ "${#py_files[@]}" -gt 0 ]; then
-	ruff check "${py_files[@]}"
-	ruff format --check "${py_files[@]}"
+	uv tool run ruff@0.17.8 check "${py_files[@]}"
+	uv tool run ruff@0.17.8 format --check "${py_files[@]}"
+	uv tool run ty@1.5.0 check "${py_files[@]}"
 fi
 
 tracked shell_files '*.bash' '*.sh' '*.zsh' '*.zshrc' '*.zshenv'
@@ -24,7 +25,11 @@ beautysh --check --tab "${shell_files[@]}"
 tracked fish_files '*.fish'
 for file in "${fish_files[@]}"; do
 	fish --no-execute "$file"
-	fish_indent --check "$file" || { echo "${file} is not formatted by \`fish_indent\`"; exit 1; }
+
+	if ! fish_indent --check "$file"; then
+		echo "${file} is not formatted by \`fish_indent\`"
+		exit 1
+	fi
 done
 
 tracked nix_files '*.nix'

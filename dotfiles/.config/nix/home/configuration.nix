@@ -122,6 +122,7 @@ in
         pkgs.black
         pkgs.isort
         pkgs.ruff
+        pkgs.ty
         ## Package managers
         pkgs.poetry
         pkgs-unstable.uv # Alt

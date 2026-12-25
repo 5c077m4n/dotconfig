@@ -5,6 +5,8 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/linter_lua.yaml':
         - 'actions/checkout@v4.4.0'
+    '.github/workflows/linter_python.yaml':
+        - 'actions/checkout@v4.4.0'
     '.github/workflows/nvim_sanity.yaml':
         - 'actions/checkout@v4.4.0'
         - 'rhysd/action-setup-vim@v1.6.1'
